@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIPS.TECH — Admin LMS</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#718096;--primary:#4f46e5;--primary2:#6366f1;--border:#e5e9f2;--success:#16a34a;--danger:#dc2626;--warning:#d97706;--sidebar:#111827;--sidebar2:#1f2937}
+
+/* ── Payment Styles ── */
+.pay-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.pay-stat-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:18px;box-shadow:0 4px 18px rgba(15,23,42,.035);display:flex;justify-content:space-between;align-items:center}
+.pay-stat-card h3{margin:0;font-size:26px;font-weight:800}
+.pay-stat-card p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.pay-stat-card .icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.pay-stat-card.collected .icon{background:#dcfce7}
+.pay-stat-card.outstanding .icon{background:#fee2e2}
+.pay-stat-card.expected .icon{background:#dbeafe}
+.pay-stat-card.students-pay .icon{background:#eef2ff}
+.pay-progress{height:7px;background:#e5e7eb;border-radius:20px;overflow:hidden;min-width:80px}
+.pay-progress span{height:100%;display:block;background:var(--primary);border-radius:20px}
+.pay-badge{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.pay-badge.unpaid{background:#fee2e2;color:#991b1b}
+.pay-badge.partial{background:#fef3c7;color:#92400e}
+.pay-badge.paid{background:#dcfce7;color:#166534}
+@media(max-width:1050px){.pay-stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.pay-stat-grid{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.app{display:none;min-height:100vh}
+.sidebar{width:260px;background:linear-gradient(180deg,var(--sidebar),#0b1220);color:#fff;padding:20px 14px;position:fixed;left:0;top:0;bottom:0;z-index:20;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:8px 10px 24px;border-bottom:1px solid #303849}.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:grid;place-items:center;font-weight:800}.brand b{font-size:18px}.brand small{display:block;color:#9ca3af;margin-top:2px}
+.nav{margin-top:20px}.nav button{width:100%;text-align:left;background:transparent;color:#cbd5e1;padding:12px 14px;border-radius:10px;margin:3px 0;display:flex;gap:11px;align-items:center}.nav button:hover,.nav button.active{background:#28324a;color:#fff}.nav .section{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin:20px 12px 7px}
+.main{margin-left:260px;width:calc(100% - 260px);padding:24px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.mobile{display:none}.title h1{margin:0;font-size:27px}.title p{margin:5px 0;color:var(--muted)}.top-actions{display:flex;gap:10px;align-items:center}
+.btn{padding:10px 14px;border-radius:9px;background:#eef2ff;color:#3730a3;font-weight:600}.btn.primary{background:var(--primary);color:#fff}.btn.success{background:#dcfce7;color:#166534}.btn.danger{background:#fee2e2;color:#991b1b}.btn.secondary{background:#e5e7eb;color:#374151}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,1fr)}.card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:18px;box-shadow:0 4px 18px rgba(15,23,42,.035)}.stat{display:flex;justify-content:space-between;align-items:center}.stat h3{margin:0;font-size:28px}.stat p{margin:6px 0 0;color:var(--muted);font-size:13px}.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#eef2ff;font-size:20px}
+.content-grid{grid-template-columns:1.55fr 1fr;margin-top:18px}.card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.card-title h2{font-size:17px;margin:0}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse}th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left;font-size:13px}th{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.5px}tr:last-child td{border-bottom:0}
+.badge{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700}.present{background:#dcfce7;color:#166534}.absent{background:#fee2e2;color:#991b1b}.late{background:#fef3c7;color:#92400e}.od{background:#dbeafe;color:#1d4ed8}.active-b{background:#dcfce7;color:#166534}.inactive{background:#e5e7eb;color:#4b5563}
+.progress{height:7px;background:#e5e7eb;border-radius:20px;overflow:hidden}.progress span{height:100%;display:block;background:var(--primary);border-radius:20px}
+.page{display:none}.page.active{display:block}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input,.toolbar select,.form input,.form select,.form textarea{padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;outline:none}.toolbar input:focus,.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--primary)}.toolbar input{min-width:230px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.form label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#475569}.form input,.form select,.form textarea{width:100%}.form textarea{min-height:90px;resize:vertical}.full{grid-column:1/-1}.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}.modal.show{display:flex}.modal-box{background:#fff;border-radius:16px;width:min(650px,100%);max-height:90vh;overflow:auto;padding:22px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{margin:0;font-size:19px}.close{background:#f1f5f9;border-radius:8px;width:34px;height:34px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mini{padding:14px;background:#f8fafc;border-radius:11px}.mini b{font-size:20px}.schedule{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.day{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}.day h3{font-size:13px;background:#f8fafc;margin:0;padding:11px}.session{padding:11px;border-top:1px solid var(--border);font-size:12px}.session strong{display:block;margin-bottom:5px}.session span{color:var(--muted)}
+.empty{text-align:center;padding:40px;color:var(--muted)}.toast{position:fixed;right:24px;bottom:24px;background:#111827;color:#fff;padding:13px 17px;border-radius:10px;display:none;z-index:100}.toast.show{display:block}.avatar{width:34px;height:34px;border-radius:50%;background:#e0e7ff;color:#3730a3;display:inline-grid;place-items:center;font-weight:800;margin-right:8px}.person{display:flex;align-items:center}.actions{display:flex;gap:6px}.small{padding:7px 9px;font-size:12px}
+.att-grid{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.radio-group{display:flex;gap:5px}.radio-group button{padding:6px 9px;border-radius:7px;background:#f1f5f9;font-size:11px}.radio-group button.sel-present{background:#dcfce7;color:#166534}.radio-group button.sel-absent{background:#fee2e2;color:#991b1b}.radio-group button.sel-late{background:#fef3c7;color:#92400e}.radio-group button.sel-od{background:#dbeafe;color:#1d4ed8}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.schedule{grid-template-columns:repeat(3,1fr)}.content-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%;padding:16px}.mobile{display:block}.topbar{align-items:flex-start}.title h1{font-size:22px}.stats{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.schedule{grid-template-columns:1fr 1fr}.toolbar input{min-width:160px}}
+@media(max-width:500px){.stats{grid-template-columns:1fr}.schedule{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.card{padding:14px}th,td{padding:9px 6px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">VT</div><div><b>VIPS.TECH</b><small>Skill Development LMS</small></div></div>
+  <div class="nav">
+    <div class="section">Overview</div>
+    <button class="active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+    <div class="section">Skill Development</div>
+    <button onclick="showPage('students',this)">👨‍🎓 Students</button>
+    <button onclick="showPage('domains',this)">🏷️ Domains</button>
+    <button onclick="showPage('courses',this)">📚 Courses</button>
+    <button onclick="showPage('batches',this)">👥 Batches</button>
+    <button onclick="showPage('instructors',this)">👨‍🏫 Instructors</button>
+    <button onclick="showPage('schedule',this)">🗓️ Schedule</button>
+    <div class="section">Training</div>
+    <button onclick="showPage('attendance',this)">✅ Attendance</button>
+    <button onclick="showPage('learning',this)">📖 Learning</button>
+    <button onclick="showPage('assignments',this)">📝 Assignments</button>
+    <button onclick="showPage('certificates',this)">🏆 Certificates</button>
+    <div class="section">Reports</div>
+    <button onclick="showPage('reports',this)">📈 Reports</button>
+    <button onclick="showPage('payments',this)">💳 Payments</button>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="title"><div style="display:flex;gap:10px;align-items:center"><button class="btn mobile" onclick="toggleSide()">☰</button><div><h1 id="pageTitle">Dashboard</h1><p>VIPS.TECH Skill Development Program · Admin Portal</p></div></div></div>
+  <div class="top-actions"><button class="btn" onclick="exportData()">⬇ Export Data</button><button class="btn primary" onclick="openStudentModal()">＋ Add Student</button></div>
+</header>
+
+<section id="dashboard" class="page active">
+  <div class="grid stats">
+    <div class="card stat"><div><h3 id="statStudents">0</h3><p>Total Students</p></div><div class="icon">👨‍🎓</div></div>
+    <div class="card stat"><div><h3 id="statCourses">0</h3><p>Active Courses</p></div><div class="icon">📚</div></div>
+    <div class="card stat"><div><h3 id="statAttendance">0%</h3><p>Overall Attendance</p></div><div class="icon">✅</div></div>
+    <div class="card stat"><div><h3 id="statBatches">0</h3><p>Active Batches</p></div><div class="icon">👥</div></div>
+  </div>
+
+  <!-- Payment Overview Row -->
+  <div class="pay-stat-grid">
+    <div class="pay-stat-card students-pay">
+      <div><h3 id="payStatStudents">71</h3><p>Total Students</p></div>
+      <div class="icon">👨‍🎓</div>
+    </div>
+    <div class="pay-stat-card expected">
+      <div><h3 id="payStatExpected">₹2,13,000</h3><p>Total Expected Fees</p></div>
+      <div class="icon">🧾</div>
+    </div>
+    <div class="pay-stat-card collected">
+      <div><h3 id="payStatCollected">₹35,500</h3><p>Total Collected</p></div>
+      <div class="icon">💰</div>
+    </div>
+    <div class="pay-stat-card outstanding">
+      <div><h3 id="payStatOutstanding">₹1,77,500</h3><p>Total Outstanding</p></div>
+      <div class="icon">⏳</div>
+    </div>
+  </div>
+  <div class="grid content-grid">
+    <div class="card"><div class="card-title"><h2>Today's Schedule</h2><span class="muted" id="todayName"></span></div><div id="todaySchedule"></div></div>
+    <div class="card"><div class="card-title"><h2>Attendance Snapshot</h2><button class="btn small" onclick="showPage('attendance')">Take Attendance</button></div><div id="attendanceSnapshot"></div></div>
+  </div>
+  <div class="grid content-grid">
+    <div class="card"><div class="card-title"><h2>Course Overview</h2><button class="btn small" onclick="showPage('courses')">View All</button></div><div id="courseOverview"></div></div>
+    <div class="card"><div class="card-title"><h2>Recent Students</h2></div><div id="recentStudents"></div></div>
+  </div>
+</section>
+
+<section id="students" class="page">
+  <div class="card"><div class="card-title"><h2>Student Management</h2><button class="btn primary" onclick="openStudentModal()">＋ Add Student</button></div>
+    <div class="toolbar"><input id="studentSearch" placeholder="Search ID, name, domain, course…" oninput="renderStudents()"><select id="studentDomainFilter" onchange="renderStudents()"><option value="">All Domains</option></select><select id="studentDept" onchange="renderStudents()"><option value="">All Departments</option></select><select id="studentStatus" onchange="renderStudents()"><option value="">All Status</option><option>Active</option><option>Inactive</option></select></div>
+    <div style="overflow:auto"><table><thead><tr><th>Student ID</th><th>Student</th><th>Domain / Course</th><th>Batch</th><th>Status</th><th>Attendance</th><th>Actions</th></tr></thead><tbody id="studentsTable"></tbody></table></div>
+  </div>
+</section>
+
+<section id="domains" class="page">
+  <div class="card">
+    <div class="card-title">
+      <h2>Domain Code Management</h2>
+      <button class="btn primary" onclick="openDomainModal()">＋ Add Domain</button>
+    </div>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 16px">
+      Each domain (course) has a short code used to generate Student IDs automatically.<br>
+      Format: <b>DOMAINCODE + 3-digit number</b> — e.g. <b>EH001</b>, <b>FSD001</b>, <b>AIML001</b>.
+    </p>
+    <div style="overflow:auto">
+      <table>
+        <thead><tr><th>Domain / Course</th><th>Domain Code</th><th>Students</th><th>Next ID</th><th>Actions</th></tr></thead>
+        <tbody id="domainsTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="courses" class="page">
+  <div class="card"><div class="card-title"><h2>Skill Development Courses</h2><button class="btn primary" onclick="openCourseModal()">＋ Add Course</button></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))" id="courseCards"></div>
+  </div>
+</section>
+
+<section id="batches" class="page">
+  <div class="card"><div class="card-title"><h2>Batch Management</h2><button class="btn primary" onclick="openBatchModal()">＋ Add Batch</button></div>
+  <div style="overflow:auto"><table><thead><tr><th>Batch</th><th>Course</th><th>Students</th><th>Instructor</th><th>Period</th><th>Status</th><th>Actions</th></tr></thead><tbody id="batchesTable"></tbody></table></div></div>
+</section>
+
+<section id="instructors" class="page">
+  <div class="card"><div class="card-title"><h2>Instructor Management</h2><button class="btn primary" onclick="openInstructorModal()">＋ Add Instructor</button></div>
+  <div style="overflow:auto"><table><thead><tr><th>Name</th><th>Specialization</th><th>Courses</th><th>Status</th><th>Actions</th></tr></thead><tbody id="instructorsTable"></tbody></table></div></div>
+</section>
+
+<section id="schedule" class="page">
+  <div class="card"><div class="card-title"><h2>Weekly Class Schedule</h2><span class="muted">Skill Development Program</span></div><div class="schedule" id="scheduleGrid"></div></div>
+</section>
+
+<section id="attendance" class="page">
+  <div class="card"><div class="card-title"><h2>Mark Attendance</h2><button class="btn success" onclick="markAll('Present')">✓ Mark All Present</button></div>
+  <div class="toolbar"><input type="date" id="attDate"><select id="attCourse" onchange="renderAttendance()"></select><select id="attBatch" onchange="renderAttendance()"></select><button class="btn primary" onclick="saveAttendance()">Save Attendance</button></div>
+  <div style="overflow:auto"><table><thead><tr><th>Student</th><th>Department</th><th>Attendance %</th><th>Today's Status</th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div>
+</section>
+
+<section id="learning" class="page">
+  <div class="card"><div class="card-title"><h2>Learning Materials</h2><button class="btn primary" onclick="openMaterialModal()">＋ Add Material</button></div><div id="materials"></div></div>
+</section>
+
+<section id="assignments" class="page">
+  <div class="card"><div class="card-title"><h2>Assignments</h2><button class="btn primary" onclick="openAssignmentModal()">＋ Add Assignment</button></div><div style="overflow:auto"><table><thead><tr><th>Title</th><th>Course</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="assignmentsTable"></tbody></table></div></div>
+</section>
+
+<section id="certificates" class="page">
+  <div class="card"><div class="card-title"><h2>Certificates</h2><button class="btn primary" onclick="openCertificateModal()">＋ Issue Certificate</button></div><div style="overflow:auto"><table><thead><tr><th>Student</th><th>Course</th><th>Certificate ID</th><th>Issued</th><th>Actions</th></tr></thead><tbody id="certificatesTable"></tbody></table></div></div>
+</section>
+
+<section id="payments" class="page">
+  <!-- Payment Summary Stats -->
+  <div class="pay-stat-grid">
+    <div class="pay-stat-card students-pay">
+      <div><h3 id="payPageStudents">71</h3><p>Total Students</p></div>
+      <div class="icon">👨‍🎓</div>
+    </div>
+    <div class="pay-stat-card expected">
+      <div><h3 id="payPageExpected">₹2,13,000</h3><p>Total Expected Fees</p></div>
+      <div class="icon">🧾</div>
+    </div>
+    <div class="pay-stat-card collected">
+      <div><h3 id="payPageCollected">₹35,500</h3><p>Total Collected</p></div>
+      <div class="icon">💰</div>
+    </div>
+    <div class="pay-stat-card outstanding">
+      <div><h3 id="payPageOutstanding">₹1,77,500</h3><p>Total Outstanding</p></div>
+      <div class="icon">⏳</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <h2>Student Payment Records</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn success" onclick="exportPaymentCSV()">⬇ Export CSV</button>
+        <button class="btn primary" onclick="initAllPayments()">⚙ Init / Reset All to ₹500</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input id="paySearch" placeholder="Search student, course, status…" oninput="renderPaymentTable()">
+      <select id="payCourseFilter" onchange="renderPaymentTable()"><option value="">All Courses</option></select>
+      <select id="payStatusFilter" onchange="renderPaymentTable()">
+        <option value="">All Status</option>
+        <option>Unpaid</option>
+        <option>Partially Paid</option>
+        <option>Paid</option>
+      </select>
+    </div>
+    <div id="payTableWrap" style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Domain / Course</th>
+            <th style="text-align:right">Total Fee</th>
+            <th style="text-align:right">Paid</th>
+            <th style="text-align:right">Remaining</th>
+            <th style="text-align:center">Progress</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="paymentTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="reports" class="page">
+  <div class="card"><div class="card-title"><h2>Attendance Reports</h2><button class="btn primary" onclick="exportAttendanceCSV()">⬇ Export Attendance CSV</button></div>
+    <div class="kpis"><div class="mini"><span class="muted">Overall</span><br><b id="reportOverall">0%</b></div><div class="mini"><span class="muted">Present Records</span><br><b id="reportPresent">0</b></div><div class="mini"><span class="muted">Absent Records</span><br><b id="reportAbsent">0</b></div></div>
+    <div style="margin-top:20px;overflow:auto"><table><thead><tr><th>Student</th><th>Course</th><th>Batch</th><th>Present</th><th>Absent</th><th>Late</th><th>OD</th><th>Attendance</th></tr></thead><tbody id="reportsTable"></tbody></table></div>
+  </div>
+</section>
+</main>
+</div>
+
+<div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><h2 id="modalTitle">Add</h2><button class="close" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COURSES=['Ethical Hacking','Full Stack','UI/UX','Data Analysis','Data Science','AI/ML','Cloud','Game Development'];
+
+/* ── Domain code registry ─────────────────────────────────────
+   Each course maps to a short domain code used in Student IDs.
+   Admin can add new domains via the Domains management page.
+   ──────────────────────────────────────────────────────────── */
+const DEFAULT_DOMAIN_CODES = {
+  'Ethical Hacking':  'EH',
+  'Full Stack':       'FSD',
+  'UI/UX':            'UX',
+  'Data Analysis':    'DA',
+  'Data Science':     'DS',
+  'AI/ML':            'AIML',
+  'Cloud':            'CC',
+  'Game Development': 'GD'
+};
+const DOMAIN_LS_KEY = 'vipsDomainCodes_v1';
+function getDomainCodes(){
+  try{
+    const stored = JSON.parse(localStorage.getItem(DOMAIN_LS_KEY) || '{}');
+    return Object.assign({}, DEFAULT_DOMAIN_CODES, stored);
+  }catch(e){ return {...DEFAULT_DOMAIN_CODES}; }
+}
+function saveDomainCode(course, code){
+  const stored = JSON.parse(localStorage.getItem(DOMAIN_LS_KEY) || '{}');
+  stored[course] = code.toUpperCase().trim();
+  localStorage.setItem(DOMAIN_LS_KEY, JSON.stringify(stored));
+}
+function getDomainCode(course){
+  return getDomainCodes()[course] || course.replace(/[^A-Z]/gi,'').toUpperCase().slice(0,4);
+}
+
+/* ── Domain-wise Student ID generation ───────────────────────
+   Generates the next ID for a given course: e.g. EH022, FSD024.
+   Reads from existing db.students to find the highest sequence.
+   ──────────────────────────────────────────────────────────── */
+function getNextStudentId(course){
+  const code = getDomainCode(course);
+  const pattern = new RegExp('^' + code + '(\\d+)$', 'i');
+  let max = 0;
+  (db.students || []).forEach(s => {
+    const m = String(s.id || '').match(pattern);
+    if(m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return code + String(max + 1).padStart(3, '0');
+}
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const SCHEDULE={
+Monday:[['Morning','Ethical Hacking – Batch A'],['Afternoon','UI/UX, Data Analysis, Data Science']],
+Tuesday:[['Morning','Full Stack – Batch A'],['Afternoon','AI/ML, Cloud, Game Development']],
+Wednesday:[['Morning','Ethical Hacking – Batch B'],['Afternoon','UI/UX, Ethical Hacking – Batch A']],
+Thursday:[['Morning','Full Stack – Batch B'],['Afternoon','AI/ML, Cloud, Game Development, Data Analysis, Data Science']],
+Friday:[['Morning','UI/UX, Game Development, Data Analysis, Data Science'],['Afternoon','Ethical Hacking – Batch B']],
+Saturday:[['Morning','Full Stack – Batch A'],['Afternoon','AI/ML, Cloud, Full Stack – Batch B']]
+};
+const seedStudents=[
+// Full Stack (FSD001–FSD023)
+['FSD001','S. Mukesh','Mechanical & Automobile','Full Stack','Batch A'],
+['FSD002','V. Yemanth','Mechanical & Automobile','Full Stack','Batch A'],
+['FSD003','Surya Prakash','AIDS','Full Stack','Batch A'],
+['FSD004','Rajesh R','AIDS','Full Stack','Batch A'],
+['FSD005','Jeglin Goldia J','CSE','Full Stack','Batch A'],
+['FSD006','Yuvaraj N','CSE','Full Stack','Batch A'],
+['FSD007','Jayavarthini V','CSE','Full Stack','Batch A'],
+['FSD008','K. Nithesh','CSE','Full Stack','Batch A'],
+['FSD009','R. Nandhini','CSE','Full Stack','Batch A'],
+['FSD010','A. Bhuvaneswari','CSE','Full Stack','Batch A'],
+['FSD011','Sandeep Kumar','CSE','Full Stack','Batch A'],
+['FSD012','Zameer Banu A','Robotics & Automation','Full Stack','Batch A'],
+['FSD013','V. Naveena Sree','Robotics & Automation','Full Stack','Batch B'],
+['FSD014','V. Harini','Robotics & Automation','Full Stack','Batch B'],
+['FSD015','Divyasri','Robotics & Automation','Full Stack','Batch B'],
+['FSD016','Akshitha Shree','CCE','Full Stack','Batch B'],
+['FSD017','Sridevi','CCE','Full Stack','Batch B'],
+['FSD018','Rithika P','CCE','Full Stack','Batch B'],
+['FSD019','Uma Mageshwari','CCE','Full Stack','Batch B'],
+['FSD020','S. Manisha','CCE','Full Stack','Batch B'],
+['FSD021','S. Rithika','CCE','Full Stack','Batch B'],
+['FSD022','Nihaal Ahmad','CCE','Full Stack','Batch B'],
+['FSD023','Akshaya','CCE','Full Stack','Batch B'],
+// Ethical Hacking (EH001–EH021)
+['EH001','Kokila V','CYBER','Ethical Hacking','Batch A'],
+['EH002','Hafeezha Jamal F','CYBER','Ethical Hacking','Batch A'],
+['EH003','Rishika R','CYBER','Ethical Hacking','Batch A'],
+['EH004','Leena S','CYBER','Ethical Hacking','Batch A'],
+['EH005','Sridivya B','CYBER','Ethical Hacking','Batch A'],
+['EH006','S. Priyadharshini','CYBER','Ethical Hacking','Batch A'],
+['EH007','T. Deepika','CYBER','Ethical Hacking','Batch A'],
+['EH008','M. S. Dishitha','CYBER','Ethical Hacking','Batch A'],
+['EH009','M. Urmila','CYBER','Ethical Hacking','Batch A'],
+['EH010','V. Ellakiya','CYBER','Ethical Hacking','Batch A'],
+['EH011','J. Sobiaya Priya','CYBER','Ethical Hacking','Batch A'],
+['EH012','S. Sumitha','CYBER','Ethical Hacking','Batch B'],
+['EH013','S. Thiruvengadam','CYBER','Ethical Hacking','Batch B'],
+['EH014','A. Mohammad Rashith','CYBER','Ethical Hacking','Batch B'],
+['EH015','G. Vignesh','CYBER','Ethical Hacking','Batch B'],
+['EH016','Sudharsan B','Robotics & Automation','Ethical Hacking','Batch B'],
+['EH017','Yogasree','ECE','Ethical Hacking','Batch B'],
+['EH018','Sofiya','Aeronautical','Ethical Hacking','Batch B'],
+['EH019','Yogitha A','Aeronautical','Ethical Hacking','Batch B'],
+['EH020','H. Monisha','CCE','Ethical Hacking','Batch B'],
+['EH021','Riyas Ahamad','CCE','Ethical Hacking','Batch B'],
+// Data Analysis (DA001–DA007)
+['DA001','Sanjay S','AIDS','Data Analysis','Batch A'],
+['DA002','Wilson Christhu Doss M','AIDS','Data Analysis','Batch A'],
+['DA003','Yuvaraj','AIDS','Data Analysis','Batch A'],
+['DA004','Keerthi Vasan V','CSBS','Data Analysis','Batch A'],
+['DA005','Dhanashkumar P','CSBS','Data Analysis','Batch A'],
+['DA006','Kamalesh K','CSBS','Data Analysis','Batch A'],
+['DA007','Jayendran Y','CSBS','Data Analysis','Batch A'],
+// Data Science (DS001–DS004)
+['DS001','Jayalakshmi S','CSE','Data Science','Batch A'],
+['DS002','Janarangini','ECE','Data Science','Batch A'],
+['DS003','Priyadharshini V','CSE','Data Science','Batch A'],
+['DS004','S. Dharani','CCE','Data Science','Batch A'],
+// AI/ML (AIML001–AIML005)
+['AIML001','Lingeshwaran P','Robotics & Automation','AI/ML','Batch A'],
+['AIML002','Karthikeyan G C','Aeronautical','AI/ML','Batch A'],
+['AIML003','Mathew Tony','Aeronautical','AI/ML','Batch A'],
+['AIML004','Logeshwaran N','CCE','AI/ML','Batch A'],
+['AIML005','Pugazhenthi','Mechanical Engineering','AI/ML','Batch A'],
+// Game Development (GD001–GD005)
+['GD001','Santhosh Kumar J','AIDS','Game Development','Batch A'],
+['GD002','Gowri Shankar','AIDS','Game Development','Batch A'],
+['GD003','Charles','AIDS','Game Development','Batch A'],
+['GD004','Harish','CCE','Game Development','Batch A'],
+['GD005','Rakhi','Mechanical & Automobile','Game Development','Batch A'],
+// UI/UX (UX001–UX005)
+['UX001','Jerin Robinson','IT','UI/UX','Batch A'],
+['UX002','S. P. Rukmani Devi','Robotics & Automation','UI/UX','Batch A'],
+['UX003','Kethseyal S','Robotics & Automation','UI/UX','Batch A'],
+['UX004','Shalini C','CCE','UI/UX','Batch A'],
+['UX005','M. Adhilakshmi','Robotics & Automation','UI/UX','Batch A'],
+// Cloud (CC001)
+['CC001','R. Praveen','CYBER','Cloud','Batch A']
+];
+const STORAGE_KEY='vipsLmsDB_image_v1';
+let db=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+if(!db){db={
+ students:seedStudents.map(x=>({id:x[0],name:x[1],dept:x[2],course:x[3],batch:x[4],domainCode:getDomainCode(x[3]),status:'Active'})),
+ courses:COURSES.map((name,i)=>({id:'C'+(i+1),name,description:'Skill Development course',duration:'3 Months',status:'Active'})),
+ batches:[
+ {id:'B1',name:'Ethical Hacking – Batch A',course:'Ethical Hacking',count:11,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'},
+ {id:'B2',name:'Ethical Hacking – Batch B',course:'Ethical Hacking',count:10,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'},
+ {id:'B3',name:'Full Stack – Batch A',course:'Full Stack',count:12,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'},
+ {id:'B4',name:'Full Stack – Batch B',course:'Full Stack',count:11,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'},
+ {id:'B5',name:'Data Analysis',course:'Data Analysis',count:7,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'},
+ {id:'B6',name:'Data Science',course:'Data Science',count:4,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'},
+ {id:'B7',name:'AI/ML',course:'AI/ML',count:5,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'},
+ {id:'B8',name:'Game Development',course:'Game Development',count:5,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'},
+ {id:'B9',name:'UI/UX',course:'UI/UX',count:5,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'},
+ {id:'B10',name:'Cloud',course:'Cloud',count:1,instructor:'VIPS.TECH Training Team',period:'3 Months',status:'Active'}
+ ],
+ instructors:[{id:'I1',name:'VIPS.TECH Training Team',spec:'Skill Development',courses:COURSES.join(', '),status:'Active'}],
+ attendance:{},materials:[],assignments:[],certificates:[]
+};saveDB();}
+function saveDB(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}
+
+// ── Migrate old STU-format IDs to domain-wise IDs ─────────────
+// Runs once if any student still has the old STU001 format.
+(function migrateIds(){
+  const needsMigration = db.students.some(s => /^STU\d+$/.test(s.id));
+  if(!needsMigration) return;
+  const counters = {};
+  db.students.forEach(s => {
+    const code = getDomainCode(s.course);
+    if(!counters[code]) counters[code] = 0;
+    counters[code]++;
+    s.id = code + String(counters[code]).padStart(3, '0');
+    s.domainCode = code;
+  });
+  saveDB();
+  console.log('Migrated student IDs to domain-wise format.');
+})();
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');else{const b=[...document.querySelectorAll('.nav button')].find(x=>x.getAttribute('onclick')?.includes("'"+id+"'"));if(b)b.classList.add('active');}document.getElementById('pageTitle').textContent=id[0].toUpperCase()+id.slice(1);if(innerWidth<761)document.getElementById('sidebar').classList.remove('open');renderAll();}
+function toggleSide(){document.getElementById('sidebar').classList.toggle('open');}
+function modal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modal').classList.add('show');}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+function selectOptions(arr,selected=''){return arr.map(x=>`<option ${x===selected?'selected':''}>${esc(x)}</option>`).join('');}
+function openStudentModal(id=''){
+  const s = db.students.find(x=>x.id===id) || {};
+  const isEdit = !!id;
+  const previewId = isEdit ? esc(s.id||'') : getNextStudentId(s.course||COURSES[0]);
+  const domainCode = isEdit ? esc(s.domainCode||getDomainCode(s.course||COURSES[0])) : getDomainCode(s.course||COURSES[0]);
+  modal(isEdit?'Edit Student':'Add Student',
+    `<form class="form" onsubmit="submitStudent(event,'${id}')">
+    <div class="form-grid">
+      <label class="full">Full Name<input required id="fName" value="${esc(s.name||'')}"></label>
+      <label>Domain / Course
+        <select id="fCourse" onchange="updateStudentIdPreview(${isEdit?'true':'false'})">${selectOptions(COURSES,s.course||COURSES[0])}</select>
+      </label>
+      <label>Department<input required id="fDept" value="${esc(s.dept||'')}"></label>
+      <label>Batch
+        <select id="fBatch">
+          <option ${(s.batch||'Batch A')==='Batch A'?'selected':''}>Batch A</option>
+          <option ${s.batch==='Batch B'?'selected':''}>Batch B</option>
+        </select>
+      </label>
+      <label>Status
+        <select id="fStatus">
+          <option ${s.status==='Active'||!s.status?'selected':''}>Active</option>
+          <option ${s.status==='Inactive'?'selected':''}>Inactive</option>
+        </select>
+      </label>
+      <label>
+        Student ID
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+          <input id="fId" value="${isEdit?esc(s.id||''):previewId}"
+                 style="font-weight:800;letter-spacing:1px;background:#f8fafc;color:#3730a3;font-size:14px"
+                 ${isEdit?'':'readonly'} placeholder="Auto-generated">
+          ${isEdit?'':'<span style="font-size:11px;color:var(--muted)">Auto-generated</span>'}
+        </div>
+        <div id="domainCodePreview" style="font-size:12px;color:#64748b;margin-top:5px">
+          Domain Code: <b>${domainCode}</b>
+        </div>
+      </label>
+      <div class="full" style="text-align:right">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        &nbsp;
+        <button class="btn primary">${isEdit?'Save Changes':'Add Student'}</button>
+      </div>
+    </div></form>`);
+}
+
+function updateStudentIdPreview(isEdit){
+  if(isEdit) return; // Don't change ID when editing
+  const course = document.getElementById('fCourse')?.value;
+  if(!course) return;
+  const newId = getNextStudentId(course);
+  const code  = getDomainCode(course);
+  const idEl  = document.getElementById('fId');
+  const previewEl = document.getElementById('domainCodePreview');
+  if(idEl) idEl.value = newId;
+  if(previewEl) previewEl.innerHTML = 'Domain Code: <b>'+esc(code)+'</b>';
+}
+
+function submitStudent(e,id){
+  e.preventDefault();
+  const course = document.getElementById('fCourse').value;
+  const domainCode = getDomainCode(course);
+  const studentId = id
+    ? (document.getElementById('fId').value.trim() || id)
+    : getNextStudentId(course); // always re-compute to avoid race conditions
+  const o = {
+    id: studentId,
+    name: document.getElementById('fName').value.trim(),
+    dept: document.getElementById('fDept').value.trim(),
+    course,
+    batch: document.getElementById('fBatch').value,
+    status: document.getElementById('fStatus').value,
+    domainCode
+  };
+  if(id){
+    const i = db.students.findIndex(x=>x.id===id);
+    if(i>=0) db.students[i] = o;
+  } else {
+    // Guard: ensure ID is truly unique
+    if(db.students.find(x=>x.id===o.id)){
+      toast('ID '+o.id+' already exists — please refresh and try again.');
+      return;
+    }
+    db.students.push(o);
+  }
+  saveDB(); closeModal(); renderAll();
+  toast(id ? 'Student updated.' : 'Student '+o.id+' added successfully.');
+}
+function deleteStudent(id){if(confirm('Delete this student?')){db.students=db.students.filter(x=>x.id!==id);saveDB();renderAll();toast('Student deleted');}}
+function studentAttendance(id){const vals=Object.values(db.attendance).map(d=>d[id]).filter(Boolean);if(!vals.length)return 0;return Math.round(vals.filter(x=>x==='Present'||x==='Late'||x==='OD').length/vals.length*100);}
+function renderStudents(){
+  const q      = (document.getElementById('studentSearch')?.value||'').toLowerCase();
+  const domain = document.getElementById('studentDomainFilter')?.value||'';
+  const dep    = document.getElementById('studentDept')?.value||'';
+  const status = document.getElementById('studentStatus')?.value||'';
+  const arr = db.students.filter(s=>(
+    (!q || [s.name,s.dept,s.course,s.batch,s.id,s.domainCode||''].join(' ').toLowerCase().includes(q)) &&
+    (!domain || s.course===domain) &&
+    (!dep    || s.dept===dep) &&
+    (!status || s.status===status)
+  ));
+  document.getElementById('studentsTable').innerHTML = arr.map(s=>`
+    <tr>
+      <td>
+        <div style="display:inline-block;background:#312e81;color:#c7d2fe;border-radius:7px;padding:4px 10px;font-weight:800;letter-spacing:1px;font-size:12px">${esc(s.id)}</div>
+      </td>
+      <td>
+        <div class="person">
+          <span class="avatar">${esc(s.name.charAt(0))}</span>
+          <div><b>${esc(s.name)}</b><small class="muted" style="display:block">${esc(s.dept)}</small></div>
+        </div>
+      </td>
+      <td>
+        <b>${esc(s.course)}</b>
+        <small class="muted" style="display:block">Code: ${esc(s.domainCode||getDomainCode(s.course))}</small>
+      </td>
+      <td>${esc(s.batch)}</td>
+      <td><span class="badge ${s.status==='Active'?'active-b':'inactive'}">${s.status}</span></td>
+      <td><b>${studentAttendance(s.id)}%</b><div class="progress"><span style="width:${studentAttendance(s.id)}%"></span></div></td>
+      <td><div class="actions">
+        <button class="btn small" onclick="openStudentModal('${s.id}')">Edit</button>
+        <button class="btn danger small" onclick="deleteStudent('${s.id}')">Delete</button>
+      </div></td>
+    </tr>`).join('') || `<tr><td colspan="7" class="empty">No students found.</td></tr>`;
+}
+function openCourseModal(id=''){const c=db.courses.find(x=>x.id===id)||{};modal(id?'Edit Course':'Add Course',`<form class="form" onsubmit="submitCourse(event,'${id}')"><div class="form-grid"><label>Course Name<input required id="cName" value="${esc(c.name||'')}"></label><label>Duration<input id="cDuration" value="${esc(c.duration||'3 Months')}"></label><label class="full">Description<textarea id="cDesc">${esc(c.description||'')}</textarea></label><label>Status<select id="cStatus"><option>Active</option><option>Inactive</option></select></label><div class="full" style="text-align:right"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button> <button class="btn primary">Save Course</button></div></div></form>`);}
+function submitCourse(e,id){e.preventDefault();const o={id:id||'C'+Date.now(),name:cName.value.trim(),duration:cDuration.value,description:cDesc.value,status:cStatus.value};if(id)db.courses[db.courses.findIndex(x=>x.id===id)]=o;else db.courses.push(o);saveDB();closeModal();renderAll();toast('Course saved');}
+function deleteCourse(id){if(confirm('Delete this course?')){db.courses=db.courses.filter(x=>x.id!==id);saveDB();renderAll();}}
+function renderCourses(){document.getElementById('courseCards').innerHTML=db.courses.map(c=>{const n=db.students.filter(s=>s.course===c.name).length;return `<div class="card" style="box-shadow:none;background:#f8fafc"><div style="font-size:27px">📚</div><h3 style="margin:10px 0 5px">${esc(c.name)}</h3><p class="muted" style="font-size:12px;min-height:32px">${esc(c.description)}</p><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="mini"><span class="muted">Students</span><br><b>${n}</b></div><div class="mini"><span class="muted">Duration</span><br><b style="font-size:14px">${esc(c.duration)}</b></div></div><div style="margin-top:12px"><button class="btn small" onclick="openCourseModal('${c.id}')">Edit</button> <button class="btn danger small" onclick="deleteCourse('${c.id}')">Delete</button></div></div>`}).join('');}
+function openBatchModal(id=''){const b=db.batches.find(x=>x.id===id)||{};modal(id?'Edit Batch':'Add Batch',`<form class="form" onsubmit="submitBatch(event,'${id}')"><div class="form-grid"><label>Batch Name<input required id="bName" value="${esc(b.name||'')}"></label><label>Course<select id="bCourse">${selectOptions(COURSES,b.course||COURSES[0])}</select></label><label>Instructor<select id="bInstructor">${selectOptions(db.instructors.map(x=>x.name),b.instructor||'VIPS.TECH Training Team')}</select></label><label>Period<input id="bPeriod" value="${esc(b.period||'3 Months')}"></label><label>Status<select id="bStatus"><option>Active</option><option>Inactive</option></select></label><div class="full" style="text-align:right"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button> <button class="btn primary">Save Batch</button></div></div></form>`);}
+function submitBatch(e,id){e.preventDefault();const o={id:id||'B'+Date.now(),name:bName.value,course:bCourse.value,count:db.students.filter(s=>s.batch===bName.value.split('–').pop()?.trim()&&s.course===bCourse.value).length,instructor:bInstructor.value,period:bPeriod.value,status:bStatus.value};if(id)db.batches[db.batches.findIndex(x=>x.id===id)]=o;else db.batches.push(o);saveDB();closeModal();renderAll();toast('Batch saved');}
+function deleteBatch(id){if(confirm('Delete this batch?')){db.batches=db.batches.filter(x=>x.id!==id);saveDB();renderAll();}}
+function renderBatches(){document.getElementById('batchesTable').innerHTML=db.batches.map(b=>`<tr><td><b>${esc(b.name)}</b></td><td>${esc(b.course)}</td><td>${db.students.filter(s=>s.course===b.course&&b.name.includes(s.batch)).length}</td><td>${esc(b.instructor)}</td><td>${esc(b.period)}</td><td><span class="badge active-b">${esc(b.status)}</span></td><td><button class="btn small" onclick="openBatchModal('${b.id}')">Edit</button> <button class="btn danger small" onclick="deleteBatch('${b.id}')">Delete</button></td></tr>`).join('');}
+function openInstructorModal(id=''){const x=db.instructors.find(i=>i.id===id)||{};modal(id?'Edit Instructor':'Add Instructor',`<form class="form" onsubmit="submitInstructor(event,'${id}')"><div class="form-grid"><label>Name<input required id="iName" value="${esc(x.name||'')}"></label><label>Specialization<input required id="iSpec" value="${esc(x.spec||'')}"></label><label class="full">Courses<input id="iCourses" value="${esc(x.courses||'')}"></label><div class="full" style="text-align:right"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button> <button class="btn primary">Save Instructor</button></div></div></form>`);}
+function submitInstructor(e,id){e.preventDefault();const o={id:id||'I'+Date.now(),name:iName.value,spec:iSpec.value,courses:iCourses.value,status:'Active'};if(id)db.instructors[db.instructors.findIndex(x=>x.id===id)]=o;else db.instructors.push(o);saveDB();closeModal();renderAll();toast('Instructor saved');}
+function deleteInstructor(id){if(confirm('Delete this instructor?')){db.instructors=db.instructors.filter(x=>x.id!==id);saveDB();renderAll();}}
+function renderInstructors(){document.getElementById('instructorsTable').innerHTML=db.instructors.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.spec)}</td><td>${esc(i.courses)}</td><td><span class="badge active-b">${i.status}</span></td><td><button class="btn small" onclick="openInstructorModal('${i.id}')">Edit</button> <button class="btn danger small" onclick="deleteInstructor('${i.id}')">Delete</button></td></tr>`).join('');}
+function renderSchedule(){document.getElementById('scheduleGrid').innerHTML=DAYS.map(d=>`<div class="day"><h3>${d}</h3>${SCHEDULE[d].map(s=>`<div class="session"><strong>${s[0]}</strong><span>${esc(s[1])}</span></div>`).join('')}</div>`).join('');}
+function setAttendance(id,status){window.attTemp=window.attTemp||{};window.attTemp[id]=status;renderAttendance();}
+function renderAttendance(){const course=document.getElementById('attCourse')?.value||COURSES[0],batch=document.getElementById('attBatch')?.value||'Batch A',date=document.getElementById('attDate')?.value||today();if(document.getElementById('attDate'))document.getElementById('attDate').value=date;const key=date+'|'+course+'|'+batch;const saved=db.attendance[key]||{};window.attTemp={...saved,...(window.attTemp||{})};const arr=db.students.filter(s=>s.course===course&&s.batch===batch&&s.status==='Active');document.getElementById('attendanceTable').innerHTML=arr.map(s=>{const st=window.attTemp[s.id]||'';return `<tr><td><b>${esc(s.name)}</b><small class="muted" style="display:block">${s.id}</small></td><td>${esc(s.dept)}</td><td>${studentAttendance(s.id)}%</td><td><div class="radio-group"><button class="${st==='Present'?'sel-present':''}" onclick="setAttendance('${s.id}','Present')">Present</button><button class="${st==='Absent'?'sel-absent':''}" onclick="setAttendance('${s.id}','Absent')">Absent</button><button class="${st==='Late'?'sel-late':''}" onclick="setAttendance('${s.id}','Late')">Late</button><button class="${st==='OD'?'sel-od':''}" onclick="setAttendance('${s.id}','OD')">OD</button></div></td></tr>`}).join('')||`<tr><td colspan="4" class="empty">No active students in this course/batch.</td></tr>`;}
+function markAll(status){document.querySelectorAll('#attendanceTable tbody tr').forEach(tr=>{const name=tr.querySelector('small')?.textContent;const s=db.students.find(x=>x.id===name);if(s)window.attTemp[s.id]=status;});renderAttendance();}
+function saveAttendance(){const date=attDate.value,course=attCourse.value,batch=attBatch.value,key=date+'|'+course+'|'+batch;db.attendance[key]={...window.attTemp};saveDB();renderAll();toast('Attendance saved for '+date);}
+function today(){return new Date().toISOString().slice(0,10)}
+function renderAttendanceSelectors(){const c=document.getElementById('attCourse'),b=document.getElementById('attBatch');if(!c)return;c.innerHTML=selectOptions(COURSES,c.value||COURSES[0]);b.innerHTML=selectOptions(['Batch A','Batch B'],b.value||'Batch A');if(!document.getElementById('attDate').value)document.getElementById('attDate').value=today();renderAttendance();}
+function openMaterialModal(){modal('Add Learning Material',`<form class="form" onsubmit="submitMaterial(event)"><div class="form-grid"><label>Title<input required id="mTitle"></label><label>Course<select id="mCourse">${selectOptions(COURSES)}</select></label><label class="full">Description<textarea id="mDesc"></textarea></label><div class="full" style="text-align:right"><button class="btn primary">Add Material</button></div></div></form>`);}
+function submitMaterial(e){e.preventDefault();db.materials.push({id:'M'+Date.now(),title:mTitle.value,course:mCourse.value,desc:mDesc.value,date:today()});saveDB();closeModal();renderAll();toast('Material added');}
+function renderMaterials(){document.getElementById('materials').innerHTML=db.materials.length?db.materials.map(m=>`<div class="card" style="margin-bottom:10px"><b>${esc(m.title)}</b><span class="badge" style="margin-left:7px;background:#eef2ff;color:#3730a3">${esc(m.course)}</span><p class="muted">${esc(m.desc||'Learning material')}</p><small class="muted">${m.date}</small></div>`).join(''):`<div class="empty">No learning materials yet. Add your first course material.</div>`;}
+function openAssignmentModal(){modal('Add Assignment',`<form class="form" onsubmit="submitAssignment(event)"><div class="form-grid"><label>Title<input required id="aTitle"></label><label>Course<select id="aCourse">${selectOptions(COURSES)}</select></label><label>Due Date<input type="date" id="aDue" required></label><div class="full" style="text-align:right"><button class="btn primary">Create Assignment</button></div></div></form>`);}
+function submitAssignment(e){e.preventDefault();db.assignments.push({id:'A'+Date.now(),title:aTitle.value,course:aCourse.value,due:aDue.value,status:'Open'});saveDB();closeModal();renderAll();toast('Assignment created');}
+function renderAssignments(){document.getElementById('assignmentsTable').innerHTML=db.assignments.length?db.assignments.map(a=>`<tr><td><b>${esc(a.title)}</b></td><td>${esc(a.course)}</td><td>${a.due}</td><td><span class="badge" style="background:#dbeafe;color:#1d4ed8">${a.status}</span></td><td><button class="btn danger small" onclick="deleteAssignment('${a.id}')">Delete</button></td></tr>`).join(''):`<tr><td colspan="5" class="empty">No assignments created.</td></tr>`;}
+function deleteAssignment(id){db.assignments=db.assignments.filter(x=>x.id!==id);saveDB();renderAll();}
+function openCertificateModal(){
+  modal('Issue Certificate',
+    `<form class="form" onsubmit="submitCertificate(event)">
+    <div class="form-grid">
+      <label>Student
+        <select id="certStudent" onchange="updateCertStudentInfo()">
+          ${db.students.map(s=>`<option value="${s.id}">${esc(s.id)} — ${esc(s.name)}</option>`).join('')}
+        </select>
+      </label>
+      <label>Course
+        <select id="certCourse">${selectOptions(COURSES)}</select>
+      </label>
+      <label>Certificate ID<input id="certId" value="VIPS-${Date.now().toString().slice(-6)}"></label>
+      <div id="certStudentInfo" class="full" style="background:#f8fafc;border-radius:9px;padding:12px;font-size:13px"></div>
+      <div class="full" style="text-align:right">
+        <button class="btn primary">Issue Certificate</button>
+      </div>
+    </div></form>`);
+  updateCertStudentInfo();
+}
+
+function updateCertStudentInfo(){
+  const sel = document.getElementById('certStudent');
+  const info = document.getElementById('certStudentInfo');
+  if(!sel || !info) return;
+  const s = db.students.find(x=>x.id===sel.value);
+  if(!s){ info.innerHTML=''; return; }
+  info.innerHTML =
+    `<b>${esc(s.name)}</b><br>
+     Student ID: <b style="color:#3730a3">${esc(s.id)}</b> &nbsp;|&nbsp;
+     Domain: <b>${esc(s.course)}</b> &nbsp;|&nbsp;
+     Code: <b>${esc(s.domainCode||getDomainCode(s.course))}</b>`;
+  // Auto-fill course
+  const cc = document.getElementById('certCourse');
+  if(cc) cc.value = s.course;
+}
+
+function submitCertificate(e){
+  e.preventDefault();
+  const s = db.students.find(x=>x.id===document.getElementById('certStudent').value);
+  if(!s) return;
+  db.certificates.push({
+    id:'CERT'+Date.now(),
+    studentId: s.id,
+    student: s.name,
+    domainCode: s.domainCode||getDomainCode(s.course),
+    course: document.getElementById('certCourse').value,
+    number: document.getElementById('certId').value,
+    issued: today()
+  });
+  saveDB(); closeModal(); renderAll(); toast('Certificate issued to '+s.id+' — '+s.name);
+}
+
+function renderCertificates(){
+  document.getElementById('certificatesTable').innerHTML = db.certificates.length
+    ? db.certificates.map(c=>`
+        <tr>
+          <td>
+            <div style="display:inline-block;background:#312e81;color:#c7d2fe;border-radius:6px;padding:3px 9px;font-weight:800;font-size:11px;letter-spacing:1px">${esc(c.studentId||'—')}</div>
+            <b style="margin-left:6px">${esc(c.student)}</b>
+          </td>
+          <td>${esc(c.course)}</td>
+          <td><b>${esc(c.number)}</b></td>
+          <td>${c.issued}</td>
+          <td><button class="btn small" onclick="printCertificate('${c.id}')">Print</button></td>
+        </tr>`).join('')
+    : `<tr><td colspan="5" class="empty">No certificates issued.</td></tr>`;
+}
+
+function printCertificate(id){
+  const c = db.certificates.find(x=>x.id===id);
+  if(!c) return;
+  const w = open('','_blank');
+  w.document.write(`<!DOCTYPE html>
+<html><head><title>VIPS.TECH Certificate</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,sans-serif;background:#fff;margin:0;padding:60px;text-align:center}
+  .cert{border:10px solid #4f46e5;border-radius:16px;padding:60px 80px;max-width:820px;margin:0 auto;position:relative}
+  .cert::before{content:"";position:absolute;inset:8px;border:2px solid #c7d2fe;border-radius:10px;pointer-events:none}
+  h1{color:#3730a3;font-size:42px;margin:0 0 6px}
+  .tagline{color:#6366f1;font-size:14px;letter-spacing:2px;text-transform:uppercase;margin-bottom:36px}
+  h2{font-size:20px;color:#64748b;font-weight:400;margin:0 0 30px}
+  .name{font-size:34px;color:#1e1b4b;font-weight:800;margin:10px 0 6px;border-bottom:3px solid #c7d2fe;display:inline-block;padding-bottom:6px}
+  .student-id{display:inline-block;background:#312e81;color:#c7d2fe;border-radius:8px;padding:6px 18px;font-weight:800;font-size:14px;letter-spacing:2px;margin:14px 0}
+  .domain{font-size:24px;color:#3730a3;font-weight:700;margin:10px 0 30px}
+  .meta{font-size:14px;color:#64748b;margin-top:24px}
+  .meta b{color:#374151}
+</style>
+</head>
+<body>
+<div class="cert">
+  <h1>VIPS.TECH</h1>
+  <div class="tagline">Skill Development Program</div>
+  <h2>Certificate of Skill Development</h2>
+  <p style="color:#64748b;margin-bottom:6px">This certificate is proudly presented to</p>
+  <div class="name">${esc(c.student)}</div><br>
+  <div class="student-id">${esc(c.studentId||'—')}</div>
+  <p style="color:#64748b;margin:10px 0 4px">for successful participation in</p>
+  <div class="domain">${esc(c.course)}</div>
+  <div class="meta">
+    <b>Certificate ID:</b> ${esc(c.number)} &nbsp;·&nbsp;
+    <b>Domain Code:</b> ${esc(c.domainCode||'—')} &nbsp;·&nbsp;
+    <b>Issued:</b> ${esc(c.issued)}
+  </div>
+</div>
+<script>print()<\/script>
+</body></html>`);
+  w.document.close();
+}
+function statsAttendance(){let p=0,total=0;Object.values(db.attendance).forEach(day=>Object.values(day).forEach(v=>{total++;if(['Present','Late','OD'].includes(v))p++;}));return total?Math.round(p/total*100):0;}
+function renderReports(){let p=0,a=0;Object.values(db.attendance).forEach(day=>Object.values(day).forEach(v=>{if(['Present','Late','OD'].includes(v))p++;if(v==='Absent')a++;}));document.getElementById('reportOverall').textContent=statsAttendance()+'%';document.getElementById('reportPresent').textContent=p;document.getElementById('reportAbsent').textContent=a;document.getElementById('reportsTable').innerHTML=db.students.map(s=>{let vals=[];Object.values(db.attendance).forEach(day=>{if(day[s.id])vals.push(day[s.id])});let P=vals.filter(v=>v==='Present').length,A=vals.filter(v=>v==='Absent').length,L=vals.filter(v=>v==='Late').length,O=vals.filter(v=>v==='OD').length,per=vals.length?Math.round((P+L+O)/vals.length*100):0;return `<tr><td>${esc(s.name)}</td><td>${esc(s.course)}</td><td>${esc(s.batch)}</td><td>${P}</td><td>${A}</td><td>${L}</td><td>${O}</td><td><b>${per}%</b><div class="progress"><span style="width:${per}%"></span></div></td></tr>`}).join('');}
+function renderDashboard(){document.getElementById('statStudents').textContent=db.students.length;document.getElementById('statCourses').textContent=db.courses.filter(c=>c.status==='Active').length;document.getElementById('statAttendance').textContent=statsAttendance()+'%';document.getElementById('statBatches').textContent=db.batches.filter(b=>b.status==='Active').length;const d=new Date().toLocaleDateString('en-US',{weekday:'long'});document.getElementById('todayName').textContent=d;document.getElementById('todaySchedule').innerHTML=(SCHEDULE[d]||[]).map(s=>`<div style="padding:12px 0;border-bottom:1px solid var(--border)"><span class="badge" style="background:#eef2ff;color:#3730a3">${s[0]}</span><b style="margin-left:8px">${esc(s[1])}</b></div>`).join('')||'<div class="empty">No scheduled session today.</div>';document.getElementById('attendanceSnapshot').innerHTML=`<div style="text-align:center;padding:10px"><div style="font-size:42px;font-weight:800">${statsAttendance()}%</div><div class="muted">Overall recorded attendance</div><div class="progress" style="margin:15px 0"><span style="width:${statsAttendance()}%"></span></div><small class="muted">Present + Late + OD are counted as attended.</small></div>`;document.getElementById('courseOverview').innerHTML=db.courses.slice(0,8).map(c=>{let n=db.students.filter(s=>s.course===c.name).length;return `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(c.name)}</b><span class="muted">${n} students</span></div><div class="progress" style="margin-top:6px"><span style="width:${Math.min(100,n*5)}%"></span></div></div>`}).join('');document.getElementById('recentStudents').innerHTML=db.students.slice(-6).reverse().map(s=>`<div class="person" style="padding:9px 0;border-bottom:1px solid var(--border)"><span class="avatar">${esc(s.name[0])}</span><div><b>${esc(s.name)}</b><small class="muted" style="display:block"><span style="background:#312e81;color:#c7d2fe;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:700;letter-spacing:1px">${esc(s.id)}</span> ${esc(s.course)}</small></div></div>`).join('');}
+function renderDepartments(){
+  const el = document.getElementById('studentDept');
+  if(!el) return;
+  const current = el.value;
+  el.innerHTML = '<option value="">All Departments</option>' +
+    [...new Set(db.students.map(s=>s.dept))].sort()
+      .map(d=>`<option ${d===current?'selected':''}>${esc(d)}</option>`).join('');
+  // Also populate domain filter
+  const df = document.getElementById('studentDomainFilter');
+  if(df){
+    const curDomain = df.value;
+    df.innerHTML = '<option value="">All Domains</option>' +
+      COURSES.map(c=>`<option ${c===curDomain?'selected':''}>${esc(c)} (${esc(getDomainCode(c))})</option>`).join('');
+  }
+}
+
+function renderDomains(){
+  const tbody = document.getElementById('domainsTable');
+  if(!tbody) return;
+  const codes = getDomainCodes();
+  tbody.innerHTML = COURSES.map(course => {
+    const code    = codes[course] || '';
+    const count   = db.students.filter(s=>s.course===course).length;
+    const nextId  = getNextStudentId(course);
+    return `<tr>
+      <td><b>${esc(course)}</b></td>
+      <td><span style="background:#312e81;color:#c7d2fe;border-radius:7px;padding:4px 11px;font-weight:800;letter-spacing:1px;font-size:13px">${esc(code)}</span></td>
+      <td>${count}</td>
+      <td><code style="background:#f1f5f9;padding:3px 8px;border-radius:5px;font-weight:700">${esc(nextId)}</code></td>
+      <td><button class="btn small" onclick="openDomainModal('${esc(course)}')">Edit Code</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openDomainModal(course=''){
+  const codes = getDomainCodes();
+  const allCourses = [...COURSES, ...Object.keys(codes).filter(c=>!COURSES.includes(c))];
+  modal(course ? 'Edit Domain Code — '+course : 'Add New Domain',
+    `<form class="form" onsubmit="submitDomain(event)">
+    <div class="form-grid">
+      <label class="full">Domain / Course Name
+        <input required id="dCourse" value="${esc(course)}" ${course?'readonly':''} placeholder="e.g. Digital Marketing">
+      </label>
+      <label class="full">Domain Code
+        <input required id="dCode" value="${esc(codes[course]||'')}" placeholder="e.g. DM"
+          style="text-transform:uppercase;font-weight:800;letter-spacing:2px;font-size:16px"
+          oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'')">
+        <div style="font-size:12px;color:#64748b;margin-top:5px">
+          2–6 capital letters. Next student will get <b id="dPreview">${esc(codes[course]||'??')}001</b>
+        </div>
+      </label>
+      <div class="full" style="text-align:right">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        &nbsp;
+        <button class="btn primary">Save Domain</button>
+      </div>
+    </div></form>`);
+  document.getElementById('dCode')?.addEventListener('input', function(){
+    const p = document.getElementById('dPreview');
+    if(p) p.textContent = (this.value||'??')+'001';
+  });
+}
+
+function submitDomain(e){
+  e.preventDefault();
+  const course = document.getElementById('dCourse').value.trim();
+  const code   = document.getElementById('dCode').value.trim().toUpperCase();
+  if(!course || !code){ toast('Course name and domain code are required.'); return; }
+  // Check code uniqueness
+  const existing = getDomainCodes();
+  const conflict = Object.entries(existing).find(([c,k])=> k===code && c!==course);
+  if(conflict){ toast('Code '+code+' is already used by "'+conflict[0]+'". Choose a different code.'); return; }
+  saveDomainCode(course, code);
+  if(!COURSES.includes(course)) COURSES.push(course);
+  closeModal(); renderAll(); toast('Domain "'+course+'" → '+code+' saved.');
+}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vips-tech-lms-data.json';a.click();URL.revokeObjectURL(a.href);}
+function exportAttendanceCSV(){let rows=[['Student ID','Student','Department','Course','Batch','Present','Absent','Late','OD','Attendance %']];db.students.forEach(s=>{let v=[];Object.values(db.attendance).forEach(d=>{if(d[s.id])v.push(d[s.id])});let P=v.filter(x=>x==='Present').length,A=v.filter(x=>x==='Absent').length,L=v.filter(x=>x==='Late').length,O=v.filter(x=>x==='OD').length;rows.push([s.id,s.name,s.dept,s.course,s.batch,P,A,L,O,v.length?Math.round((P+L+O)/v.length*100):0])});const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='vips-tech-attendance-report.csv';a.click();}
+/* ══════════════════════════════════════════════════════════════
+   PAYMENT MODULE — Admin Dashboard
+   Source of truth: Supabase (student_payments table)
+   Fallback: localStorage when Supabase is not reachable
+   ══════════════════════════════════════════════════════════════ */
+
+// ── Supabase config ──────────────────────────────────────────
+// Replace these two values with your actual Supabase project credentials.
+// Use ONLY the anon/public key here. Never the service-role key.
+const SUPA_URL  = 'YOUR_SUPABASE_URL';       // e.g. https://xyz.supabase.co
+const SUPA_ANON = 'YOUR_SUPABASE_ANON_KEY';  // anon / public key only
+const SUPA_CONFIGURED = (
+  SUPA_URL  !== 'YOUR_SUPABASE_URL' &&
+  SUPA_ANON !== 'YOUR_SUPABASE_ANON_KEY' &&
+  SUPA_URL.startsWith('https://')
+);
+
+// ── Constants ────────────────────────────────────────────────
+const TOTAL_FEE      = 3000;
+const PAY_LS_KEY     = 'vipsPayments_v1';
+const DEFAULT_PAID   = 500;
+
+// ── Helpers ──────────────────────────────────────────────────
+function fmtINR(n){ return '₹' + Number(n).toLocaleString('en-IN'); }
+
+function calcPayment(amountPaid){
+  const paid      = Math.max(0, Number(amountPaid) || 0);
+  const remaining = Math.max(0, TOTAL_FEE - paid);
+  const pct       = Math.min((paid / TOTAL_FEE) * 100, 100);
+  let status;
+  if(paid === 0)             status = 'Unpaid';
+  else if(paid >= TOTAL_FEE) status = 'Paid';
+  else                       status = 'Partially Paid';
+  return { paid, remaining, pct: parseFloat(pct.toFixed(2)), status };
+}
+
+// ── localStorage helpers ─────────────────────────────────────
+function lsGetPayments(){
+  try{ return JSON.parse(localStorage.getItem(PAY_LS_KEY) || '{}'); }
+  catch(e){ return {}; }
+}
+function lsSavePayments(obj){ localStorage.setItem(PAY_LS_KEY, JSON.stringify(obj)); }
+
+function lsGetAllPayments(){
+  const stored = lsGetPayments();
+  // Merge stored with seed defaults for all students
+  const result = {};
+  (db.students || []).forEach(s => {
+    result[s.id] = { student_id: s.id, amount_paid: stored[s.id]?.amount_paid ?? DEFAULT_PAID };
+  });
+  return result;
+}
+
+function lsUpdatePayment(studentId, newAmountPaid){
+  const stored = lsGetPayments();
+  stored[studentId] = { student_id: studentId, amount_paid: Math.max(0, Number(newAmountPaid)) };
+  lsSavePayments(stored);
+}
+
+// ── Supabase helpers ─────────────────────────────────────────
+async function supaFetchAllPayments(){
+  const res = await fetch(
+    SUPA_URL + '/rest/v1/student_payments?select=*',
+    { headers: { 'apikey': SUPA_ANON, 'Authorization': 'Bearer ' + SUPA_ANON } }
+  );
+  if(!res.ok) throw new Error('Supabase fetch failed: ' + res.status);
+  return await res.json(); // array of { student_id, amount_paid, … }
+}
+
+async function supaUpsertPayment(studentId, amountPaid){
+  const res = await fetch(
+    SUPA_URL + '/rest/v1/student_payments',
+    {
+      method: 'POST',
+      headers: {
+        'apikey': SUPA_ANON,
+        'Authorization': 'Bearer ' + SUPA_ANON,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({
+        student_id:    studentId,
+        total_fee:     TOTAL_FEE,
+        amount_paid:   Math.max(0, Number(amountPaid)),
+        amount_remaining: Math.max(0, TOTAL_FEE - Number(amountPaid)),
+        payment_status: calcPayment(amountPaid).status
+      })
+    }
+  );
+  if(!res.ok) throw new Error('Supabase upsert failed: ' + res.status);
+}
+
+// ── In-memory payment cache ───────────────────────────────────
+let payCache = {}; // { studentId: amount_paid }
+let payCacheLoaded = false;
+
+async function loadPaymentCache(){
+  if(SUPA_CONFIGURED){
+    try{
+      const rows = await supaFetchAllPayments();
+      payCache = {};
+      rows.forEach(r => { payCache[r.student_id] = Number(r.amount_paid); });
+      // Fill any missing students with default
+      (db.students || []).forEach(s => {
+        if(payCache[s.id] === undefined) payCache[s.id] = DEFAULT_PAID;
+      });
+      payCacheLoaded = true;
+      return;
+    } catch(e){
+      console.warn('Supabase unavailable, using localStorage:', e.message);
+    }
+  }
+  // localStorage fallback
+  const all = lsGetAllPayments();
+  payCache = {};
+  Object.values(all).forEach(r => { payCache[r.student_id] = Number(r.amount_paid); });
+  payCacheLoaded = true;
+}
+
+function getStudentPaid(studentId){
+  return payCache[studentId] ?? DEFAULT_PAID;
+}
+
+// ── Payment Summary Stats (dashboard + payments page) ────────
+function renderPaymentSummary(){
+  const students   = db.students || [];
+  const count      = students.length;
+  const totalExp   = count * TOTAL_FEE;
+  let   collected  = 0;
+  students.forEach(s => { collected += getStudentPaid(s.id); });
+  const outstanding = Math.max(0, totalExp - collected);
+
+  const fmt = fmtINR;
+
+  // Dashboard widgets
+  const dS  = document.getElementById('payStatStudents');
+  const dE  = document.getElementById('payStatExpected');
+  const dC  = document.getElementById('payStatCollected');
+  const dO  = document.getElementById('payStatOutstanding');
+  if(dS) dS.textContent = count;
+  if(dE) dE.textContent = fmt(totalExp);
+  if(dC) dC.textContent = fmt(collected);
+  if(dO) dO.textContent = fmt(outstanding);
+
+  // Payments page widgets
+  const pS  = document.getElementById('payPageStudents');
+  const pE  = document.getElementById('payPageExpected');
+  const pC  = document.getElementById('payPageCollected');
+  const pO  = document.getElementById('payPageOutstanding');
+  if(pS) pS.textContent = count;
+  if(pE) pE.textContent = fmt(totalExp);
+  if(pC) pC.textContent = fmt(collected);
+  if(pO) pO.textContent = fmt(outstanding);
+}
+
+// ── Payment Table ─────────────────────────────────────────────
+function renderPaymentTable(){
+  const q      = (document.getElementById('paySearch')?.value || '').toLowerCase();
+  const course = document.getElementById('payCourseFilter')?.value || '';
+  const status = document.getElementById('payStatusFilter')?.value || '';
+
+  // Populate course filter
+  const cf = document.getElementById('payCourseFilter');
+  if(cf && cf.options.length <= 1){
+    [...new Set((db.students||[]).map(s=>s.course))].sort()
+      .forEach(c=>{ const o=document.createElement('option'); o.textContent=c; cf.appendChild(o); });
+  }
+
+  const rows = (db.students || []).filter(s => {
+    const paid = getStudentPaid(s.id);
+    const p    = calcPayment(paid);
+    const text = [s.id, s.name, s.course, s.dept, p.status].join(' ').toLowerCase();
+    return (!q || text.includes(q))
+      && (!course || s.course === course)
+      && (!status || p.status === status);
+  });
+
+  const tbody = document.getElementById('paymentTableBody');
+  if(!tbody) return;
+
+  tbody.innerHTML = rows.map(s => {
+    const paid = getStudentPaid(s.id);
+    const p    = calcPayment(paid);
+    const badgeCls = p.status==='Paid'?'paid':p.status==='Unpaid'?'unpaid':'partial';
+    return `<tr>
+      <td><small style="color:var(--muted)">${esc(s.id)}</small></td>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <span class="avatar" style="width:30px;height:30px;font-size:12px">${esc(s.name.charAt(0))}</span>
+        <b>${esc(s.name)}</b>
+      </div></td>
+      <td>${esc(s.course)}<br><small style="color:var(--muted)">${esc(s.dept)}</small></td>
+      <td style="text-align:right">${fmtINR(TOTAL_FEE)}</td>
+      <td style="text-align:right;color:#166534;font-weight:700">${fmtINR(p.paid)}</td>
+      <td style="text-align:right;color:#991b1b;font-weight:700">${fmtINR(p.remaining)}</td>
+      <td style="text-align:center;min-width:120px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="pay-progress" style="flex:1"><span style="width:${p.pct}%"></span></div>
+          <span style="font-size:11px;white-space:nowrap">${p.pct.toFixed(2)}%</span>
+        </div>
+      </td>
+      <td><span class="pay-badge ${badgeCls}">${esc(p.status)}</span></td>
+      <td><button class="btn small primary" onclick="openPaymentModal('${esc(s.id)}')">Update</button></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="9" class="empty">No payment records found.</td></tr>`;
+}
+
+// ── Payment Update Modal ──────────────────────────────────────
+function openPaymentModal(studentId){
+  const s    = db.students.find(x => x.id === studentId);
+  if(!s) return;
+  const paid = getStudentPaid(studentId);
+  const p    = calcPayment(paid);
+
+  modal('Update Payment — ' + s.name,
+    `<div style="margin-bottom:18px;background:#f8fafc;border-radius:10px;padding:14px">
+       <div style="display:flex;gap:24px;flex-wrap:wrap">
+         <div><small style="color:var(--muted)">Student</small><br><b>${esc(s.name)}</b></div>
+         <div><small style="color:var(--muted)">ID</small><br><b>${esc(s.id)}</b></div>
+         <div><small style="color:var(--muted)">Course</small><br><b>${esc(s.course)}</b></div>
+       </div>
+       <hr style="margin:12px 0;border-color:var(--border)">
+       <div style="display:flex;gap:24px;flex-wrap:wrap">
+         <div><small style="color:var(--muted)">Total Fee</small><br><b>${fmtINR(TOTAL_FEE)}</b></div>
+         <div><small style="color:var(--muted)">Currently Paid</small><br><b style="color:#166534">${fmtINR(p.paid)}</b></div>
+         <div><small style="color:var(--muted)">Remaining</small><br><b style="color:#991b1b">${fmtINR(p.remaining)}</b></div>
+         <div><small style="color:var(--muted)">Status</small><br><b>${esc(p.status)}</b></div>
+       </div>
+     </div>
+     <form class="form" onsubmit="submitPaymentUpdate(event,'${esc(studentId)}')">
+       <div class="form-grid">
+         <label>Payment Action
+           <select id="payAction" onchange="updatePayAmountHint('${esc(studentId)}')">
+             <option value="add">Record Additional Payment</option>
+             <option value="set">Set Total Paid Amount</option>
+           </select>
+         </label>
+         <label>Amount (₹)
+           <input type="number" id="payAmount" required min="0" max="${TOTAL_FEE}" placeholder="Enter amount">
+         </label>
+         <div id="payPreview" class="full" style="background:#eef2ff;color:#3730a3;border-radius:9px;padding:12px;font-size:13px">
+           Enter an amount above to preview the result.
+         </div>
+         <div class="full" style="text-align:right">
+           <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+           &nbsp;
+           <button class="btn primary">Save Payment</button>
+         </div>
+       </div>
+     </form>`
+  );
+
+  // Live preview
+  document.getElementById('payAmount').addEventListener('input', () => updatePayAmountHint(studentId));
+  document.getElementById('payAction').addEventListener('change', () => updatePayAmountHint(studentId));
+}
+
+function updatePayAmountHint(studentId){
+  const action = document.getElementById('payAction')?.value;
+  const amt    = parseFloat(document.getElementById('payAmount')?.value) || 0;
+  const prev   = getStudentPaid(studentId);
+  const preview= document.getElementById('payPreview');
+  if(!preview) return;
+
+  let newPaid;
+  if(action === 'add') newPaid = prev + amt;
+  else                 newPaid = amt;
+
+  const p = calcPayment(newPaid);
+  preview.innerHTML =
+    `<b>Preview:</b> Total Paid → <b>${fmtINR(p.paid)}</b> &nbsp;|&nbsp; ` +
+    `Remaining → <b>${fmtINR(p.remaining)}</b> &nbsp;|&nbsp; ` +
+    `Progress → <b>${p.pct.toFixed(2)}%</b> &nbsp;|&nbsp; ` +
+    `Status → <b>${esc(p.status)}</b>`;
+}
+
+async function submitPaymentUpdate(e, studentId){
+  e.preventDefault();
+  const action = document.getElementById('payAction').value;
+  const amt    = parseFloat(document.getElementById('payAmount').value) || 0;
+  const prev   = getStudentPaid(studentId);
+  const newPaid = Math.min(TOTAL_FEE, Math.max(0, action === 'add' ? prev + amt : amt));
+
+  // Update cache
+  payCache[studentId] = newPaid;
+
+  // Persist
+  if(SUPA_CONFIGURED){
+    try{
+      await supaUpsertPayment(studentId, newPaid);
+    } catch(err){
+      console.warn('Supabase write failed, saving to localStorage:', err.message);
+      lsUpdatePayment(studentId, newPaid);
+    }
+  } else {
+    lsUpdatePayment(studentId, newPaid);
+  }
+
+  closeModal();
+  toast('Payment updated for ' + (db.students.find(s=>s.id===studentId)?.name || studentId));
+  renderPaymentSummary();
+  renderPaymentTable();
+}
+
+// ── Init / Reset all students to default ₹500 ─────────────────
+async function initAllPayments(){
+  if(!confirm('Set all 71 students to ₹500 paid? This will not overwrite any student with more than ₹500 already paid.')) return;
+  for(const s of (db.students || [])){
+    const current = payCache[s.id] ?? 0;
+    if(current < DEFAULT_PAID){
+      payCache[s.id] = DEFAULT_PAID;
+      if(SUPA_CONFIGURED){
+        try{ await supaUpsertPayment(s.id, DEFAULT_PAID); }
+        catch(e){ lsUpdatePayment(s.id, DEFAULT_PAID); }
+      } else {
+        lsUpdatePayment(s.id, DEFAULT_PAID);
+      }
+    }
+  }
+  toast('All payments initialized to ₹500.');
+  renderPaymentSummary();
+  renderPaymentTable();
+}
+
+// ── Export Payment CSV ────────────────────────────────────────
+function exportPaymentCSV(){
+  const rows = [['Student ID','Student Name','Department','Course','Batch','Total Fee','Paid','Remaining','Progress %','Status']];
+  (db.students || []).forEach(s => {
+    const p = calcPayment(getStudentPaid(s.id));
+    rows.push([s.id, s.name, s.dept, s.course, s.batch, TOTAL_FEE, p.paid, p.remaining, p.pct.toFixed(2), p.status]);
+  });
+  const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a   = document.createElement('a');
+  a.href    = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download= 'vips-tech-payment-report.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ── Bootstrap payments ────────────────────────────────────────
+loadPaymentCache().then(() => {
+  renderPaymentSummary();
+  renderPaymentTable();
+}).catch(e => console.error('Payment load error:', e));
+
+function renderAll(){renderDashboard();renderDepartments();renderStudents();renderDomains();renderCourses();renderBatches();renderInstructors();renderSchedule();renderAttendanceSelectors();renderMaterials();renderAssignments();renderCertificates();renderReports();renderPaymentSummary();renderPaymentTable();}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});renderAll();
+
+/* ══════════════════════════════════════════════════════════
+   ADMIN SESSION GATE
+   The login page (vips-tech-lms-login.html) sets
+   sessionStorage key 'vipsAdminAuth' = '1' after verifying
+   admin credentials via SHA-256. This guard enforces that
+   only a validated admin session can see the dashboard.
+   Anyone arriving directly without that key is redirected
+   back to the login page.
+   ══════════════════════════════════════════════════════════ */
+(function enforceAdminSession() {
+  const KEY = 'vipsAdminAuth';
+  if (sessionStorage.getItem(KEY) === '1') {
+    // Authenticated — reveal the dashboard
+    document.querySelector('.app').style.display = 'flex';
+  } else {
+    // Not authenticated — redirect to the unified login page
+    window.location.replace('vips-tech-lms-login.html');
+  }
+})();
+</script>
+</body>
+</html>
